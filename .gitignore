@@ -1,0 +1,11 @@
+test/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+CLAUDE.md
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
