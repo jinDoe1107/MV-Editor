@@ -764,10 +764,11 @@ class PropertiesPanel(QGroupBox):
                 param_lay.addWidget(_two_col_row(left_c, right_e))
 
             elif p["widget"] == "color_rgba":
-                r = int(stored.get(f"{key}_r", 255))
-                g = int(stored.get(f"{key}_g", 255))
-                b = int(stored.get(f"{key}_b", 255))
-                a = int(stored.get(f"{key}_a", 255))
+                _def = p.get("default", (255, 255, 255, 255))
+                r = int(stored.get(f"{key}_r", defs.get(f"{key}_r", _def[0])))
+                g = int(stored.get(f"{key}_g", defs.get(f"{key}_g", _def[1])))
+                b = int(stored.get(f"{key}_b", defs.get(f"{key}_b", _def[2])))
+                a = int(stored.get(f"{key}_a", defs.get(f"{key}_a", _def[3])))
                 left_c = QWidget(); left_c.setFixedHeight(_ROW_H)
                 lc = QHBoxLayout(left_c); lc.setContentsMargins(14, 1, 2, 1); lc.setSpacing(4)
                 clbl = QLabel(p["label"]); clbl.setStyleSheet("color:#999;font-size:10px;")
