@@ -71,7 +71,7 @@ EFFECT_DEFAULTS: dict[str, dict] = {
     "zoom_blur":     {"amount": 0.40, "samples": 8},
     "pixelate":      {"block_size": 16},
     "color_overlay": {"color_r": 255, "color_g": 100, "color_b": 200, "opacity": 0.40, "blend_mode": "screen"},
-    "neon_edge":     {"color_r": 0, "color_g": 255, "color_b": 200, "amount": 0.80, "threshold": 0.15, "glow_radius": 6},
+    "neon_edge":     {"color_r": 0, "color_g": 255, "color_b": 200, "amount": 0.80, "threshold": 0.15, "glow_radius": 6, "beat_sync": False, "random_vary": False, "seed": 0},
     "radial_blur": {"amount": 0.50, "center_size": 0.40, "softness": 0.30},
     "tilt_shift":  {"amount": 0.50, "center": 0.50, "band_width": 0.25, "softness": 0.20},
     "edge_blur":   {"amount": 0.60, "threshold": 0.10, "radius": 8},
@@ -353,6 +353,9 @@ EFFECT_PARAM_UI: dict[str, list[dict]] = {
         {"key": "color_b", "label": "カラー B", "widget": "spin",
          "min": 0.0, "max": 255.0, "step": 1.0, "decimals": 0, "suffix": "",
          "scale": 1.0, "default": 200},
+        {"key": "beat_sync",   "label": "ビートに同期", "widget": "checkbox", "default": False},
+        {"key": "random_vary", "label": "ランダム変動", "widget": "checkbox", "default": False},
+        {"key": "seed",        "label": "シード値",     "widget": "seed",     "default": 0},
     ],
     "radial_blur": [
         {"key": "amount",      "label": "ぼかし強度", "widget": "spin",
@@ -1647,8 +1650,17 @@ def _color_overlay(px: QPixmap, _p: float, params: dict) -> QPixmap:
     return _from_arr(np.clip(out, 0, 255).astype(np.uint8))
 
 
-def _neon_edge(px: QPixmap, _p: float, params: dict) -> QPixmap:
-    amount      = float(params.get("amount", 0.80))
+def _neon_edge(px: QPixmap, progress: float, params: dict) -> QPixmap:
+    amount = float(params.get("amount", 0.80))
+    if params.get("beat_sync", False):
+        audio_data = params.get("_audio_data")
+        if audio_data is not None:
+            tl_ms  = int(params.get("_clip_timeline_ms", 0))
+            dur_ms = float(params.get("_clip_duration_ms", 0))
+            abs_ms = tl_ms + int(progress * dur_ms)
+            amount = amount * audio_data.get_amplitude(abs_ms)
+    if params.get("random_vary", False):
+        amount = amount * _rand_vary(progress)
     threshold   = float(params.get("threshold", 0.15))
     glow_radius = max(1, int(params.get("glow_radius", 6)))
     cr = float(params.get("color_r", 0))
