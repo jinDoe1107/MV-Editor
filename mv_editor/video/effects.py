@@ -24,7 +24,7 @@ _DYNAMIC_EFFECTS = frozenset({
     "fade_in", "fade_out", "zoom_in", "zoom_out",
     "slide_in_left", "slide_in_right", "slide_in_up", "slide_in_down",
     "visualizer", "glitch", "vhs", "lofi", "oldfilm", "instant", "nightbokeh",
-    "strobe", "chromatic_aberration",
+    "strobe", "chromatic_aberration", "neon_edge",
 })
 
 # Default parameter values per effect (stored units)
@@ -583,17 +583,19 @@ def _sharpen(px: QPixmap, _p: float, params: dict) -> QPixmap:
 
 
 def _rand_vary(progress: float) -> float:
-    """Return a pseudo-random 0-1 multiplier that changes ~20 times across a clip.
+    """Return a pseudo-random 0.3–1.0 multiplier that changes ~20 times across a clip.
 
     Uses integer hashing so the same progress value always yields the same result,
     enabling deterministic per-frame rendering without storing state.
+    bucket is offset by 1 to avoid bucket=0 → h=0 → multiplier=0 at clip start.
+    Range is 0.3–1.0 so random_vary never completely hides the effect.
     """
-    bucket = int(progress * 20)
+    bucket = int(progress * 20) + 1
     h = (bucket * 2654435761) & 0xFFFFFFFF
     h ^= h >> 16
     h = (h * 2246822519) & 0xFFFFFFFF
     h ^= h >> 13
-    return (h & 0xFFFF) / 0xFFFF
+    return 0.3 + 0.7 * (h & 0xFFFF) / 0xFFFF
 
 
 def _vhs(px: QPixmap, progress: float, params: dict) -> QPixmap:
